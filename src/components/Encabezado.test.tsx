@@ -51,4 +51,23 @@ describe("Encabezado", () => {
     await waitFor(() => expect(reemplazar).toHaveBeenCalledWith("/login"));
     expect(peticion).toHaveBeenCalledWith("/api/sesion", { method: "DELETE" });
   });
+
+  it("muestra el enlace a Reportes en el menú del administrador", async () => {
+    const usuario = userEvent.setup();
+    render(<Encabezado nombreUsuario="Ana" consulta="" mostrarReportes />);
+
+    await usuario.click(screen.getByRole("button", { name: TEXTOS.encabezado.menuUsuario }));
+
+    expect(screen.getByRole("link", { name: TEXTOS.encabezado.reportes })).toHaveAttribute("href", "/reportes");
+  });
+
+  it("oculta Reportes en el menú del lector", async () => {
+    const usuario = userEvent.setup();
+    render(<Encabezado nombreUsuario="Ana" consulta="" mostrarReportes={false} />);
+
+    await usuario.click(screen.getByRole("button", { name: TEXTOS.encabezado.menuUsuario }));
+
+    expect(screen.queryByRole("link", { name: TEXTOS.encabezado.reportes })).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: TEXTOS.encabezado.cerrarSesion })).toBeInTheDocument();
+  });
 });

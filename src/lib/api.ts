@@ -1,4 +1,4 @@
-import type { Obra, Perfil } from "./tipos";
+import type { Obra, Perfil, ReporteActividadUsuarios, ReportePopularidadObras } from "./tipos";
 
 export type RespuestaLogin = { token: string; nombre: string; rol: string };
 
@@ -58,4 +58,28 @@ export function obtenerTendencias(token: string): Promise<Obra[]> {
 
 export function buscarObrasPorTitulo(token: string, titulo: string): Promise<Obra[]> {
   return obtenerObras(`/api/obras?titulo=${encodeURIComponent(titulo)}`, token);
+}
+
+type ResultadoReporte<T> =
+  | { estado: "disponible"; datos: T }
+  | { estado: "sin-sesion" | "sin-permiso" | "error" };
+
+async function obtenerReporte<T>(ruta: string, token: string): Promise<ResultadoReporte<T>> {
+  try {
+    const respuesta = await consultarApi(ruta, token);
+    if (respuesta.status === 401) return { estado: "sin-sesion" };
+    if (respuesta.status === 403) return { estado: "sin-permiso" };
+    if (respuesta.ok) return { estado: "disponible", datos: await respuesta.json() };
+  } catch {
+    // Un fallo de red o de lectura del JSON afecta solo al reporte de esta solicitud.
+  }
+  return { estado: "error" };
+}
+
+export function obtenerPopularidadObras(token: string): Promise<ResultadoReporte<ReportePopularidadObras>> {
+  return obtenerReporte("/api/reportes/popularidad-obras", token);
+}
+
+export function obtenerActividadUsuarios(token: string): Promise<ResultadoReporte<ReporteActividadUsuarios>> {
+  return obtenerReporte("/api/reportes/actividad-usuarios", token);
 }

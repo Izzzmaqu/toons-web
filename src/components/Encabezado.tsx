@@ -1,13 +1,14 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { NOMBRE_PLATAFORMA } from "@/lib/constantes";
 import { TEXTOS } from "@/lib/textos";
 
-type PropiedadesEncabezado = { nombreUsuario: string; consulta: string };
+type PropiedadesEncabezado = { nombreUsuario: string; consulta: string; mostrarReportes?: boolean };
 
-export function Encabezado({ nombreUsuario, consulta }: PropiedadesEncabezado) {
+export function Encabezado({ nombreUsuario, consulta, mostrarReportes = false }: PropiedadesEncabezado) {
   const router = useRouter();
   const [menuAbierto, setMenuAbierto] = useState(false);
 
@@ -48,6 +49,15 @@ export function Encabezado({ nombreUsuario, consulta }: PropiedadesEncabezado) {
           </button>
           {menuAbierto && (
             <div className="absolute right-0 z-10 mt-2 w-44 rounded-md border border-texto/10 bg-white p-1 shadow-md">
+              {mostrarReportes && (
+                <Link
+                  href="/reportes"
+                  prefetch={false}
+                  className="block rounded px-3 py-2 text-sm hover:bg-fondo"
+                >
+                  {TEXTOS.encabezado.reportes}
+                </Link>
+              )}
               <button
                 type="button"
                 onClick={cerrarSesion}

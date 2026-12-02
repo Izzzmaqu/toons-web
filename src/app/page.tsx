@@ -5,7 +5,7 @@ import { FilaObras } from "@/components/FilaObras";
 import { PortadaDestacada } from "@/components/PortadaDestacada";
 import { ResultadosBusqueda } from "@/components/ResultadosBusqueda";
 import { buscarObrasPorTitulo, obtenerPerfil, obtenerRecientes, obtenerTendencias } from "@/lib/api";
-import { NOMBRE_COOKIE_SESION } from "@/lib/constantes";
+import { NOMBRE_COOKIE_SESION, ROL_ADMINISTRADOR } from "@/lib/constantes";
 import { TEXTOS } from "@/lib/textos";
 
 type PropiedadesPagina = { searchParams: Promise<{ titulo?: string }> };
@@ -39,7 +39,7 @@ export default async function PaginaInicio({ searchParams }: PropiedadesPagina) 
 
   return (
     <>
-      <Encabezado nombreUsuario={perfil.nombre} consulta={consulta} />
+      <Encabezado nombreUsuario={perfil.nombre} consulta={consulta} mostrarReportes={perfil.rol === ROL_ADMINISTRADOR} />
       <main className="mx-auto flex max-w-6xl flex-col gap-10 px-4 py-8">
         {consulta ? <InicioConBusqueda token={token} consulta={consulta} /> : <InicioConFilas token={token} />}
       </main>
